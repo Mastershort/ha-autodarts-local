@@ -26,7 +26,11 @@
       "connection_status": { "name": "Connection" },
       "throw1": { "name": "Throw 1" },
       "throw2": { "name": "Throw 2" },
-      "throw3": { "name": "Throw 3" }
+      "throw3": { "name": "Throw 3" },
+      "version": { "name": "Board Manager Version" }
+    },
+    "binary_sensor": {
+      "update_available": { "name": "Update Available" }
     },
     "button": {
       "start_detection": { "name": "Start Detection"},

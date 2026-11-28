@@ -26,7 +26,11 @@
       "connection_status": { "name": "Verbindung" },
       "throw1": { "name": "Wurf 1" },
       "throw2": { "name": "Wurf 2" },
-      "throw3": { "name": "Wurf 3" }
+      "throw3": { "name": "Wurf 3" },
+      "version": { "name": "Board-Manager-Version" }
+    },
+    "binary_sensor": {
+      "update_available": { "name": "Update verfügbar" }
     },
     "button": {
       "start_detection": { "name": "Erkennung Starten"},
