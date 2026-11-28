@@ -91,6 +91,9 @@ Klicke auf den Button, um das Repository direkt zu HACS hinzuzufügen:
 
 **Turn on bright lights when retrieving darts / Helles Licht beim Pfeile ziehen:**
 
+> **Note / Hinweis:** The status values come straight from the Board Manager and depend on its version. Before 2.1 the value is `Takeout`; from 2.1 on it is `takeout` (other values include `throw` and `takeoutInProgress`). Check the status sensor and adjust the trigger to match.
+> Die Statuswerte kommen direkt vom Board Manager und hängen von dessen Version ab. Vor 2.1 lautet der Wert `Takeout`, ab 2.1 `takeout` (weitere Werte sind z. B. `throw` und `takeoutInProgress`). Prüfe den Status-Sensor und passe den Trigger entsprechend an.
+
 ```yaml
 alias: "Darts: Takeout Light"
 description: "Makes room bright when player retrieves darts"

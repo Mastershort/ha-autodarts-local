@@ -70,10 +70,10 @@ class AutodartsCoordinator(DataUpdateCoordinator):
 
     def _process_data(self, data):
         """Verarbeitet die echten Daten (Online)."""
-        throws = data.get("throws", [])
-        
+        throws = [self._parse_throw(t) for t in data.get("throws") or []]
+
         current_turn_score = sum(
-            t["segment"]["number"] * t["segment"]["multiplier"] 
+            t["number"] * t["multiplier"]
             for t in throws
         )
 
@@ -81,7 +81,8 @@ class AutodartsCoordinator(DataUpdateCoordinator):
             "connection_status": "Online",  # Neuer Wert für den Sensor
             "status": data.get("status", "Unknown"),
             "event": data.get("event", "None"),
-            "num_throws": data.get("numThrows", 0),
+            # Ab Board Manager 2.1 gibt es kein "numThrows" mehr
+            "num_throws": data.get("numThrows", len(throws)),
             "turn_score": current_turn_score,
             "throw1": self._format_throw(throws, 0),
             "throw2": self._format_throw(throws, 1),
@@ -101,7 +102,27 @@ class AutodartsCoordinator(DataUpdateCoordinator):
             "throw3": "-",
         }
 
+    def _parse_throw(self, throw):
+        """Vereinheitlicht einen Wurf (alt: verschachteltes "segment", ab 2.1: flach)."""
+        if not isinstance(throw, dict):
+            throw = {}
+        segment = throw.get("segment")
+        if isinstance(segment, dict):
+            name = segment.get("name")
+            number = segment.get("number")
+            multiplier = segment.get("multiplier")
+        else:
+            name = throw.get("segmentName")
+            number = throw.get("segmentNumber")
+            multiplier = throw.get("multiplier")
+
+        return {
+            "name": name or "-",
+            "number": number or 0,
+            "multiplier": multiplier or 0,
+        }
+
     def _format_throw(self, throws, index):
         if index < len(throws):
-            return throws[index]["segment"]["name"]
+            return throws[index]["name"]
         return "-"
