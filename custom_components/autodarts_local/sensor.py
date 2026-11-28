@@ -1,7 +1,11 @@
 """Sensoren für Autodarts."""
 from homeassistant.components.sensor import SensorEntity
+from homeassistant.const import EntityCategory
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 from .const import DOMAIN
+
+# Werte aus /api/system, die nicht jede Board-Manager-Version liefert
+SYSTEM_KEYS = ("version",)
 
 async def async_setup_entry(hass, entry, async_add_entities):
     """Sensoren initialisieren."""
@@ -16,6 +20,7 @@ async def async_setup_entry(hass, entry, async_add_entities):
         AutodartsSensor(coordinator, "throw1", "mdi:numeric-1-circle-outline"),
         AutodartsSensor(coordinator, "throw2", "mdi:numeric-2-circle-outline"),
         AutodartsSensor(coordinator, "throw3", "mdi:numeric-3-circle-outline"),
+        AutodartsSensor(coordinator, "version", "mdi:information-outline", EntityCategory.DIAGNOSTIC),
     ]
 
     async_add_entities(sensors)
@@ -23,10 +28,11 @@ async def async_setup_entry(hass, entry, async_add_entities):
 class AutodartsSensor(CoordinatorEntity, SensorEntity):
     """Ein Sensor für Autodarts."""
 
-    def __init__(self, coordinator, key, icon):
+    def __init__(self, coordinator, key, icon, entity_category=None):
         super().__init__(coordinator)
         self._key = key
         self._icon = icon
+        self._attr_entity_category = entity_category
         self._attr_unique_id = f"{coordinator.entry.entry_id}_{key}"
         self._attr_has_entity_name = True
         
@@ -39,6 +45,13 @@ class AutodartsSensor(CoordinatorEntity, SensorEntity):
             "manufacturer": "Autodarts",
             "model": "Local API",
         }
+
+    @property
+    def available(self):
+        # Systemwerte fehlen bei älteren Board-Manager-Versionen -> nicht verfügbar
+        if self._key in SYSTEM_KEYS and self.coordinator.data.get(self._key) is None:
+            return False
+        return super().available
 
     @property
     def icon(self):
